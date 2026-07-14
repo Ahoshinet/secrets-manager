@@ -307,7 +307,7 @@ impl<'a> App<'a> {
             return;
         }
         self.mode = Mode::Input(InputMode {
-            title: "New secret key",
+            title: "New secret name",
             value: Zeroizing::new(String::new()),
             secret: false,
             action: InputAction::CreateSecretKey,
@@ -396,7 +396,7 @@ impl<'a> App<'a> {
                 input.value.zeroize();
                 if !valid_secret_key(&key) {
                     self.status =
-                        "Invalid secret key. Use 1-128 chars: A-Z a-z 0-9 _ . -".to_string();
+                        "Invalid secret name. Use 1-128 chars: A-Z a-z 0-9 _ . -".to_string();
                     return;
                 }
                 let Some(project) = self.active_project_name().map(str::to_string) else {
@@ -706,7 +706,7 @@ fn draw_help(frame: &mut Frame<'_>) {
         Line::from("  e            replace selected secret value"),
         Line::from("  d            delete selected secret when Secrets is focused"),
         Line::from("  v            reveal/hide selected value"),
-        Line::from("  keys         1-128 chars: A-Z a-z 0-9 _ . -"),
+        Line::from("  names        1-128 chars: A-Z a-z 0-9 _ . -"),
         Line::from(""),
         Line::from("Values are masked by default and only shown for the selected secret."),
         Line::from("Press Esc, Enter, h, ?, or q to close this help."),

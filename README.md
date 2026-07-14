@@ -284,8 +284,8 @@ TUI keys:
 | `r` | refresh |
 | `q` | quit |
 
-Project names must be 1-64 chars using `A-Z a-z 0-9 _ -`. Secret keys must be
-1-128 chars using `A-Z a-z 0-9 _ . -`.
+Project names must be 1-64 chars using `A-Z a-z 0-9 _ -`. Secret names must
+be 1-128 chars using `A-Z a-z 0-9 _ . -`.
 
 ### Rust library usage
 

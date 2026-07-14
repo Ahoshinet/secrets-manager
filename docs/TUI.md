@@ -115,12 +115,14 @@ non_ascii_name
 1. Select a project.
 2. Focus the Secrets pane with `Tab`.
 3. Press `a`.
-4. Enter the key.
+4. Enter the secret name.
 5. Press `Enter`.
 6. Enter the value.
 7. Press `Enter`.
 
-Secret keys must be 1-128 characters and may only contain:
+The HTTP API calls this field a secret key, but the TUI labels it as a secret
+name to avoid confusion with the secret value itself. Secret names must be
+1-128 characters and may only contain:
 
 ```text
 A-Z a-z 0-9 _ . -
@@ -137,7 +139,7 @@ service-token
 ### Edit A Secret
 
 1. Select a project.
-2. Select the secret key.
+2. Select the secret name.
 3. Press `e`.
 4. Enter the replacement value.
 5. Press `Enter`.
@@ -147,7 +149,7 @@ version.
 
 ### Reveal A Secret
 
-1. Select the secret key.
+1. Select the secret name.
 2. Press `v`.
 
 Only the selected value is revealed. Press `v` again, move selection, refresh,
@@ -156,7 +158,7 @@ or change project to hide it again.
 ### Delete A Secret
 
 1. Focus the Secrets pane.
-2. Select the secret key.
+2. Select the secret name.
 3. Press `d`.
 4. Confirm with `y`.
 
@@ -201,9 +203,9 @@ Use only:
 A-Z a-z 0-9 _ -
 ```
 
-### `Invalid secret key`
+### `Invalid secret name`
 
-Secret keys can contain dots, but cannot contain spaces, slashes, or non-ASCII
+Secret names can contain dots, but cannot contain spaces, slashes, or non-ASCII
 characters. Use only:
 
 ```text
