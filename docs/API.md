@@ -85,7 +85,16 @@ Scoped tokens see only their own project.
 ```
 
 Returns `400` for an invalid name, `409` if the project already exists.
-(Provisioning is an admin/API operation; the CLI clients do not expose it.)
+
+### `DELETE /v1/projects/{project}` — delete a project
+
+Deletes the project and all of its secrets.
+
+```
+204 No Content
+```
+
+Returns `400` for an invalid name and `404` if the project does not exist.
 
 ### `GET /v1/projects/{project}/secrets` — fetch all secrets
 

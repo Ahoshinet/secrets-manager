@@ -58,6 +58,11 @@ pub fn list_projects(conn: &Connection) -> rusqlite::Result<Vec<Project>> {
     rows.collect()
 }
 
+pub fn delete_project(conn: &Connection, name: &str) -> rusqlite::Result<bool> {
+    let changed = conn.execute("DELETE FROM projects WHERE name = ?1", params![name])?;
+    Ok(changed > 0)
+}
+
 pub fn project_id(conn: &Connection, name: &str) -> rusqlite::Result<Option<i64>> {
     conn.query_row(
         "SELECT id FROM projects WHERE name = ?1",

@@ -30,6 +30,7 @@ pub fn router(state: AppState) -> Router {
             "/v1/projects",
             get(handlers::list_projects).post(handlers::create_project),
         )
+        .route("/v1/projects/{name}", delete(handlers::delete_project))
         .route("/v1/projects/{name}/secrets", get(handlers::get_secrets))
         .route(
             "/v1/projects/{name}/secrets/{key}",

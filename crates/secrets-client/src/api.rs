@@ -17,6 +17,12 @@ use crate::error::{Error, Result};
 pub type SecretMap = BTreeMap<String, SecretString>;
 
 #[derive(Debug, Clone)]
+pub struct ProjectInfo {
+    pub name: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone)]
 pub struct TokenInfo {
     pub name: String,
     pub scope: Option<String>,
@@ -114,6 +120,94 @@ impl Api {
         }
     }
 
+    /// List projects visible to the current token.
+    pub fn list_projects(&self) -> Result<Vec<ProjectInfo>> {
+        #[derive(Deserialize)]
+        struct ListProjectsWire {
+            projects: Vec<ProjectInfoWire>,
+        }
+        #[derive(Deserialize)]
+        struct ProjectInfoWire {
+            name: String,
+            created_at: String,
+        }
+
+        let url = format!("{}/v1/projects", self.base);
+        let resp = self
+            .agent
+            .get(&url)
+            .header("Authorization", self.auth_header().as_str())
+            .call();
+
+        match resp {
+            Ok(r) => {
+                let out: ListProjectsWire = read_json(r)?;
+                Ok(out
+                    .projects
+                    .into_iter()
+                    .map(|p| ProjectInfo {
+                        name: p.name,
+                        created_at: p.created_at,
+                    })
+                    .collect())
+            }
+            Err(e) => Err(map_error(e)),
+        }
+    }
+
+    /// Create a project visible to the current token.
+    pub fn create_project(&self, name: &str) -> Result<ProjectInfo> {
+        #[derive(serde::Serialize)]
+        struct CreateProjectBody<'a> {
+            name: &'a str,
+        }
+        #[derive(Deserialize)]
+        struct CreatedProjectWire {
+            name: String,
+        }
+
+        let body = serde_json::to_vec(&CreateProjectBody { name })
+            .map_err(|_| Error::UnexpectedResponse)?;
+        let url = format!("{}/v1/projects", self.base);
+        let resp = self
+            .agent
+            .post(&url)
+            .header("Authorization", self.auth_header().as_str())
+            .content_type("application/json")
+            .send(body.as_slice());
+
+        match resp {
+            Ok(r) => {
+                let out: CreatedProjectWire = read_json(r)?;
+                Ok(ProjectInfo {
+                    name: out.name,
+                    created_at: String::new(),
+                })
+            }
+            Err(e) => Err(map_error(e)),
+        }
+    }
+
+    /// Delete a project and all of its secrets.
+    pub fn delete_project(&self, name: &str) -> Result<()> {
+        let url = format!("{}/v1/projects/{}", self.base, name);
+        let resp = self
+            .agent
+            .delete(&url)
+            .header("Authorization", self.auth_header().as_str())
+            .call();
+
+        match resp {
+            Ok(_) => {
+                if let Some(cache) = &self.cache {
+                    cache.remove(name);
+                }
+                Ok(())
+            }
+            Err(e) => Err(map_error(e)),
+        }
+    }
+
     fn fetch_secrets(&self, project: &str) -> Result<SecretMap> {
         let url = format!("{}/v1/projects/{}/secrets", self.base, project);
         let resp = self
@@ -135,6 +229,26 @@ impl Api {
                 let raw: BTreeMap<String, String> =
                     serde_json::from_slice(&buf).map_err(|_| Error::UnexpectedResponse)?;
                 secret_map_from_plain(raw)
+            }
+            Err(e) => Err(map_error(e)),
+        }
+    }
+
+    /// Delete a single secret value.
+    pub fn delete_secret(&self, project: &str, key: &str) -> Result<()> {
+        let url = format!("{}/v1/projects/{}/secrets/{}", self.base, project, key);
+        let resp = self
+            .agent
+            .delete(&url)
+            .header("Authorization", self.auth_header().as_str())
+            .call();
+
+        match resp {
+            Ok(_) => {
+                if let Some(cache) = &self.cache {
+                    cache.remove(project);
+                }
+                Ok(())
             }
             Err(e) => Err(map_error(e)),
         }
@@ -314,9 +428,11 @@ fn read_json<T: serde::de::DeserializeOwned>(
 fn map_error(e: ureq::Error) -> Error {
     match e {
         ureq::Error::StatusCode(code) => match code {
+            400 => Error::BadRequest,
             401 => Error::Unauthorized,
             403 => Error::Forbidden,
             404 => Error::NotFound,
+            409 => Error::Conflict,
             _ => Error::Http(code),
         },
         _ => Error::Transport(e.to_string()),

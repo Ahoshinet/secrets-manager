@@ -15,7 +15,9 @@ mod cache;
 pub mod cli;
 #[cfg(feature = "cli")]
 pub mod commands;
+#[cfg(feature = "cli")]
+pub mod tui;
 
-pub use api::{Api, SecretMap};
+pub use api::{Api, ProjectInfo, SecretMap};
 pub use config::Config;
 pub use error::{Error, Result};

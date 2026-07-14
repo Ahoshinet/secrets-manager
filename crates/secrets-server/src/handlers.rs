@@ -100,6 +100,24 @@ pub async fn list_projects(
     Ok(Json(json!({ "projects": names })))
 }
 
+pub async fn delete_project(
+    State(state): State<AppState>,
+    token: AuthedToken,
+    Path(name): Path<String>,
+) -> Result<StatusCode, AppError> {
+    if !valid_project(&name) {
+        return Err(AppError::BadRequest("invalid project name"));
+    }
+    ensure_scope(&token, &name)?;
+
+    let conn = state.db.lock().map_err(|_| AppError::Internal("db lock"))?;
+    if repo::delete_project(&conn, &name)? {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(AppError::NotFound)
+    }
+}
+
 /// Note on memory hygiene: the decrypted values necessarily traverse the
 /// JSON serializer and HTTP stack as plain heap data; those copies are
 /// outside our control and are not zeroized. See docs/SECURITY.md.

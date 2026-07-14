@@ -14,6 +14,10 @@ pub enum Error {
     Forbidden,
     #[error("not found")]
     NotFound,
+    #[error("bad request")]
+    BadRequest,
+    #[error("conflict")]
+    Conflict,
     #[error("server error (HTTP {0})")]
     Http(u16),
     #[error("cannot reach server: {0}")]

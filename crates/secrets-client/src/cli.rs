@@ -67,6 +67,8 @@ pub enum Command {
         #[command(subcommand)]
         cmd: TokenCmd,
     },
+    /// Open an interactive terminal UI for project and secret management.
+    Tui,
 }
 
 #[derive(Subcommand)]
@@ -101,7 +103,7 @@ impl Command {
             | Command::Get { no_cache, .. }
             | Command::List { no_cache, .. }
             | Command::Export { no_cache, .. } => *no_cache,
-            Command::Set { .. } | Command::Token { .. } => false,
+            Command::Set { .. } | Command::Token { .. } | Command::Tui => false,
         }
     }
 }

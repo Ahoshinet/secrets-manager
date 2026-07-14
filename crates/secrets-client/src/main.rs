@@ -46,6 +46,7 @@ fn dispatch(cli: Cli) -> Result<i32> {
             TokenCmd::Revoke { name } => commands::token_revoke(&api, &name),
             TokenCmd::List => commands::token_list(&api),
         },
+        Command::Tui => secrets_client::tui::run(&api),
     }
 }
 

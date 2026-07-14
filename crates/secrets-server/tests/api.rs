@@ -288,6 +288,58 @@ async fn put_on_unknown_project_is_404() {
 }
 
 #[tokio::test]
+async fn delete_project_removes_project_and_secrets() {
+    let (router, db, _tmp) = setup();
+    add_token(&db, "dev", "tok", None);
+
+    let (status, _) = send(
+        &router,
+        "POST",
+        "/v1/projects",
+        Some("tok"),
+        Some(r#"{"name":"cdn"}"#),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+
+    let (status, _) = send(
+        &router,
+        "PUT",
+        "/v1/projects/cdn/secrets/API_KEY",
+        Some("tok"),
+        Some(r#"{"value":"secret"}"#),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, _) = send(
+        &router,
+        "DELETE",
+        "/v1/projects/cdn",
+        Some("tok"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    let (status, _) = send(
+        &router,
+        "GET",
+        "/v1/projects/cdn/secrets",
+        Some("tok"),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let conn = db.lock().unwrap();
+    let secret_count: i64 = conn
+        .query_row("SELECT count(*) FROM secrets", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(secret_count, 0);
+}
+
+#[tokio::test]
 async fn full_crud_roundtrip_and_ciphertext_at_rest() {
     let (router, db, _tmp) = setup();
     add_token(&db, "dev", "tok", None);

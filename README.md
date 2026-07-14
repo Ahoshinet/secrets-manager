@@ -13,7 +13,7 @@ into a process's environment, so plaintext never touches disk.
 | Milestone | Scope | State |
 |---|---|---|
 | **M1** | Server: CRUD + encryption + token auth + admin CLI + tests | ✅ Done |
-| **M2** | Client: `run` / `get` / `set` / `list` / `export` | ✅ Done |
+| **M2** | Client: `run` / `get` / `set` / `list` / `export` / `tui` | ✅ Done |
 | **M3** | Offline encrypted cache, `rekey` (re-encrypt all), audit polish | ✅ Done |
 | **M4** | musl static build, systemd unit, nginx sample, GitHub Actions release | ✅ Done |
 | **M5** | Rust client library polish: typed errors, CLI feature gate, secret-safe values | ✅ Done |
@@ -204,6 +204,7 @@ archive contains static Linux binaries plus the deploy samples.
 | GET | `/v1/health` | `{"status":"ok"}` — no auth |
 | GET | `/v1/projects` | list projects (scoped tokens see only their own) |
 | POST | `/v1/projects` | create project — body `{"name":"cdn"}` |
+| DELETE | `/v1/projects/{name}` | delete project and its secrets |
 | GET | `/v1/projects/{name}/secrets` | decrypted `{key: value}` map |
 | PUT | `/v1/projects/{name}/secrets/{key}` | set — body `{"value":"..."}` |
 | DELETE | `/v1/projects/{name}/secrets/{key}` | delete |
@@ -241,6 +242,7 @@ secrets set  --project cdn DATABASE_URL     # value read from stdin/hidden promp
 secrets get  --project cdn DATABASE_URL     # single value to stdout
 secrets list --project cdn                  # key names only
 secrets export --project cdn --format dotenv   # dotenv to stdout (explicit opt-in)
+secrets tui                                 # interactive project/secret manager
 
 # Admin token only: issue/revoke tokens remotely.
 secrets token create --name windows --project cdn
@@ -262,9 +264,28 @@ secrets token revoke --name windows
   HTTP errors do not use the cache.
 - `secrets token ...` commands require an unscoped/admin token. The created
   token is printed once; store it immediately.
+- `secrets tui` provides an interactive view for listing/creating/deleting
+  projects and adding, editing, deleting, or selectively revealing secret
+  values. See [`docs/TUI.md`](docs/TUI.md) for setup, controls, workflows, and
+  troubleshooting.
 
-> Projects are provisioned via `POST /v1/projects` (admin/API); the client has
-> no project-create command.
+TUI keys:
+
+| Key | Action |
+|---|---|
+| `?` / `h` | show help |
+| `Tab` | switch focus between projects and secrets |
+| `j` / `k`, arrows | move selection |
+| `p` | create project |
+| `a` | add secret |
+| `e` | edit selected secret value |
+| `d` | delete selected project/secret, depending on focus |
+| `v` | reveal/hide selected secret value |
+| `r` | refresh |
+| `q` | quit |
+
+Project names must be 1-64 chars using `A-Z a-z 0-9 _ -`. Secret keys must be
+1-128 chars using `A-Z a-z 0-9 _ . -`.
 
 ### Rust library usage
 
