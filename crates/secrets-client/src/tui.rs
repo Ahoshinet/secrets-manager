@@ -160,11 +160,9 @@ impl<'a> App<'a> {
                     input.value.pop();
                 }
             }
-            KeyCode::Char(c) => {
-                if !key.modifiers.contains(KeyModifiers::CONTROL) {
-                    if let Mode::Input(input) = &mut self.mode {
-                        input.value.push(c);
-                    }
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                if let Mode::Input(input) = &mut self.mode {
+                    input.value.push(c);
                 }
             }
             _ => {}
